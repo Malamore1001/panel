@@ -29,6 +29,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   approveSubmission: (id, code) => ipcRenderer.invoke('approve-submission', id, code),
   copyToClipboard: (text) => ipcRenderer.invoke('copy-to-clipboard', text),
   
+  // Troubleshooting
+  setTroubleshootStatus: (data) => ipcRenderer.invoke('set-troubleshoot-status', data),
+  
   // Logs
   getLogs: (lines) => ipcRenderer.invoke('get-logs', lines),
   clearLogs: () => ipcRenderer.invoke('clear-logs'),

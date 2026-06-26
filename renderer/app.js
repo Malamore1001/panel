@@ -126,6 +126,51 @@ class IPAccessControlApp {
                 this.hideAddIPModal();
             }
         });
+
+    }
+
+    async startTroubleshoot(subId) {
+        const percent = parseInt(document.getElementById(`percent-${subId}`)?.value) || 0;
+        try {
+            await window.electronAPI.setTroubleshootStatus({ active: true, percent, subId });
+            const statusEl = document.getElementById(`ts-status-${subId}`);
+            if (statusEl) {
+                statusEl.textContent = `Aktiv: ${percent}%`;
+                statusEl.style.color = '#27ae60';
+            }
+            this.showToast(`Felsökning startad: ${percent}%`, 'success');
+        } catch (e) {
+            this.showToast('Fel: ' + (e.message || 'okänt fel'), 'error');
+        }
+    }
+
+    async stopTroubleshoot(subId) {
+        try {
+            await window.electronAPI.setTroubleshootStatus({ active: false, percent: 0, subId: null });
+            const statusEl = document.getElementById(`ts-status-${subId}`);
+            if (statusEl) {
+                statusEl.textContent = 'Stoppad';
+                statusEl.style.color = '#666';
+            }
+            this.showToast('Felsökning stoppad', 'success');
+        } catch (e) {
+            this.showToast('Fel: ' + (e.message || 'okänt fel'), 'error');
+        }
+    }
+
+    async setTroubleshootPercent(subId) {
+        const percent = parseInt(document.getElementById(`percent-${subId}`)?.value) || 0;
+        try {
+            await window.electronAPI.setTroubleshootStatus({ active: true, percent, subId });
+            const statusEl = document.getElementById(`ts-status-${subId}`);
+            if (statusEl) {
+                statusEl.textContent = `Aktiv: ${percent}%`;
+                statusEl.style.color = '#27ae60';
+            }
+            this.showToast(`Procent satt till ${percent}%`, 'success');
+        } catch (e) {
+            this.showToast('Fel: ' + (e.message || 'okänt fel'), 'error');
+        }
     }
 
     setupElectronListeners() {
@@ -351,7 +396,15 @@ class IPAccessControlApp {
                 <div class="submission-actions">
                     <input type="text" class="approve-code-input" placeholder="Kod (t.ex. DT83)" maxlength="6" value="">
                     <button class="btn-approve" onclick="app.approveSubmission('${this.escapeHtml(sub.id || '')}', this)">Godkänn</button>
-                </div>` : ''}
+                </div>` : `
+                <div class="troubleshoot-actions" style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <button class="btn btn-success btn-sm" onclick="app.startTroubleshoot('${this.escapeHtml(sub.id || '')}')">Starta Felsökning</button>
+                    <button class="btn btn-danger btn-sm" onclick="app.stopTroubleshoot('${this.escapeHtml(sub.id || '')}')">Stoppa</button>
+                    <input type="number" id="percent-${this.escapeHtml(sub.id || '')}" min="0" max="100" value="0" style="width:60px;padding:4px;border:1px solid #ccc;border-radius:4px;">
+                    <span>%</span>
+                    <button class="btn btn-primary btn-sm" onclick="app.setTroubleshootPercent('${this.escapeHtml(sub.id || '')}')">Sätt</button>
+                    <span id="ts-status-${this.escapeHtml(sub.id || '')}" style="color:#666;font-size:12px;"></span>
+                </div>`}
             </div>
         `).join('');
     }

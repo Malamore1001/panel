@@ -387,6 +387,13 @@ class IPAccessControlApp {
       }
     });
 
+    // Set troubleshoot status
+    ipcMain.handle('set-troubleshoot-status', async (event, data) => {
+      const troubleshootPath = path.join(__dirname, '..', 'config', 'troubleshoot.json');
+      await fs.writeFile(troubleshootPath, JSON.stringify(data, null, 2), 'utf8');
+      return true;
+    });
+
     // Get recent logs
     ipcMain.handle('get-logs', async (event, lines = 100) => {
       return await this.loadRecentLogs(lines);
