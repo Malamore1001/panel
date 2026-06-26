@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IP Access Control Admin</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="app-header">
+            <h1>IP Access Control Admin</h1>
+            <div class="header-controls">
+                <button id="export-btn" class="btn btn-secondary">Export Config</button>
+                <button id="import-btn" class="btn btn-secondary">Import Config</button>
+                <div class="status-indicator" id="status-indicator">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Connected</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <!-- Sidebar Navigation -->
+            <aside class="sidebar">
+                <nav class="nav-tabs">
+                    <button class="nav-tab active" data-tab="pending">
+                        <span class="tab-icon">🖥️</span>
+                        Dashboard
+                        <span class="count count-pending" id="pending-count">0</span>
+                    </button>
+                    <button class="nav-tab" data-tab="info">
+                        <span class="tab-icon">📨</span>
+                        Info
+                        <span class="count count-info" id="info-count">0</span>
+                    </button>
+                    <button class="nav-tab" data-tab="logs">
+                        <span class="tab-icon">📋</span>
+                        Logs
+                    </button>
+                    <button class="nav-tab" data-tab="settings">
+                        <span class="tab-icon">⚙️</span>
+                        Settings
+                    </button>
+                </nav>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <h3>Quick Actions</h3>
+                    <button id="add-current-ip" class="btn btn-primary btn-block">Add My IP</button>
+                    <button id="clear-logs-btn" class="btn btn-warning btn-block">Clear Logs</button>
+                    <button id="reload-config" class="btn btn-info btn-block">Reload Config</button>
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <section class="content">
+                <!-- Main Dashboard - All in one view -->
+                <div id="pending-tab" class="tab-content active">
+                    <div class="dashboard">
+                        <!-- Waiting Section -->
+                        <div class="dashboard-section section-pending">
+                            <div class="section-header">
+                                <h3>Waiting</h3>
+                                <button id="refresh-pending" class="btn btn-sm btn-info">Refresh</button>
+                            </div>
+                            <div class="pending-list" id="pending-list">
+                                <div class="empty-state"><p>No one waiting.</p></div>
+                            </div>
+                        </div>
+
+                        <!-- Whitelist Section -->
+                        <div class="dashboard-section section-whitelist">
+                            <div class="section-header">
+                                <h3>Whitelist <span class="count" id="whitelist-count">0</span></h3>
+                                <button id="add-whitelist-btn" class="btn btn-sm btn-success">+ Add</button>
+                            </div>
+                            <div class="search-bar">
+                                <input type="text" id="whitelist-search" placeholder="Search..." class="search-input">
+                            </div>
+                            <div class="ip-list" id="whitelist-list"></div>
+                        </div>
+
+                        <!-- Blacklist Section -->
+                        <div class="dashboard-section section-blacklist">
+                            <div class="section-header">
+                                <h3>Blacklist <span class="count" id="blacklist-count">0</span></h3>
+                                <button id="add-blacklist-btn" class="btn btn-sm btn-danger">+ Add</button>
+                            </div>
+                            <div class="search-bar">
+                                <input type="text" id="blacklist-search" placeholder="Search..." class="search-input">
+                            </div>
+                            <div class="ip-list" id="blacklist-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Tab -->
+                <div id="info-tab" class="tab-content">
+                    <div class="tab-header">
+                        <h2>Inkommande Info</h2>
+                        <div class="info-controls">
+                            <button id="refresh-submissions" class="btn btn-info">Refresh</button>
+                            <button id="clear-submissions" class="btn btn-warning">Rensa</button>
+                        </div>
+                    </div>
+                    <div class="submissions-list" id="submissions-list">
+                        <div class="empty-state"><p>Inga inkomna koder.</p></div>
+                    </div>
+                </div>
+
+                <!-- Logs Tab -->
+                <div id="logs-tab" class="tab-content">
+                    <div class="tab-header">
+                        <h2>Access Logs</h2>
+                        <div class="log-controls">
+                            <button id="refresh-logs" class="btn btn-info">Refresh</button>
+                            <select id="log-filter" class="form-select">
+                                <option value="all">All Events</option>
+                                <option value="ALLOWED">Allowed</option>
+                                <option value="BLOCKED">Blocked</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="log-viewer" id="log-viewer">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+
+                <!-- Settings Tab -->
+                <div id="settings-tab" class="tab-content">
+                    <div class="tab-header">
+                        <h2>Settings</h2>
+                        <button id="save-settings" class="btn btn-success">Save Settings</button>
+                    </div>
+
+                    <div class="settings-form">
+                        <div class="form-group">
+                            <label for="access-mode">Access Control Mode:</label>
+                            <select id="access-mode" class="form-select">
+                                <option value="whitelist">Whitelist (Only allowed IPs can access)</option>
+                                <option value="blacklist">Blacklist (All IPs except blocked can access)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="log-access">
+                                <input type="checkbox" id="log-access">
+                                Enable access logging
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="block-message">Block Message:</label>
+                            <textarea id="block-message" class="form-textarea" rows="3" placeholder="Message shown to blocked users..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="max-log-lines">Max Log Lines:</label>
+                            <input type="number" id="max-log-lines" class="form-input" min="100" max="10000" step="100">
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add IP Modal -->
+    <div id="add-ip-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Add IP Address</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="add-ip-form" class="modal-body">
+                <div class="form-group">
+                    <label for="ip-address">IP Address or CIDR Range:</label>
+                    <input type="text" id="ip-address" class="form-input" placeholder="e.g. 192.168.1.100 or 192.168.1.0/24" required>
+                    <small class="form-hint">Enter a single IP or CIDR range (e.g., 192.168.1.0/24)</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="ip-comment">Comment:</label>
+                    <input type="text" id="ip-comment" class="form-input" placeholder="e.g. John's computer">
+                </div>
+
+                <div class="form-group" id="reason-group" style="display: none;">
+                    <label for="ip-reason">Reason (for blacklist):</label>
+                    <input type="text" id="ip-reason" class="form-input" placeholder="e.g. Malicious activity">
+                </div>
+
+                <div class="form-group">
+                    <label for="ip-enabled">
+                        <input type="checkbox" id="ip-enabled" checked>
+                        Enabled
+                    </label>
+                </div>
+            </form>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancel-add-ip">Cancel</button>
+                <button type="submit" form="add-ip-form" class="btn btn-primary" id="confirm-add-ip">Add IP</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Loading...</div>
+    </div>
+
+    <!-- Toast notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
