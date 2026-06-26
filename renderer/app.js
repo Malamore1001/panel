@@ -4,7 +4,7 @@ class IPAccessControlApp {
         this.logs = [];
         this.pending = [];
         this.submissions = [];
-        this.currentTab = 'pending'; // dashboard
+        this.currentTab = 'pending';
         this.searchFilters = {
             whitelist: '',
             blacklist: ''
@@ -23,7 +23,6 @@ class IPAccessControlApp {
     }
 
     setupEventListeners() {
-        // Tab switching
         document.querySelectorAll('.nav-tab').forEach(tab => {
             tab.addEventListener('click', (e) => {
                 const tabName = e.currentTarget.dataset.tab;
@@ -31,7 +30,6 @@ class IPAccessControlApp {
             });
         });
 
-        // Search functionality
         document.getElementById('whitelist-search').addEventListener('input', (e) => {
             this.searchFilters.whitelist = e.target.value;
             this.renderIPList('whitelist');
@@ -42,7 +40,6 @@ class IPAccessControlApp {
             this.renderIPList('blacklist');
         });
 
-        // Add IP buttons
         document.getElementById('add-whitelist-btn').addEventListener('click', () => {
             this.showAddIPModal('whitelist');
         });
@@ -51,7 +48,6 @@ class IPAccessControlApp {
             this.showAddIPModal('blacklist');
         });
 
-        // Quick actions
         document.getElementById('add-current-ip').addEventListener('click', () => {
             this.addCurrentIP();
         });
@@ -68,7 +64,6 @@ class IPAccessControlApp {
             this.refreshPending();
         });
 
-        // Info/Submissions
         document.getElementById('refresh-submissions').addEventListener('click', () => {
             this.refreshSubmissions();
         });
@@ -82,7 +77,6 @@ class IPAccessControlApp {
             }
         });
 
-        // Import/Export
         document.getElementById('export-btn').addEventListener('click', () => {
             this.exportConfig();
         });
@@ -91,7 +85,6 @@ class IPAccessControlApp {
             this.importConfig();
         });
 
-        // Modal controls
         document.querySelector('.modal-close').addEventListener('click', () => {
             this.hideAddIPModal();
         });
@@ -105,12 +98,10 @@ class IPAccessControlApp {
             this.submitAddIPForm();
         });
 
-        // Settings
         document.getElementById('save-settings').addEventListener('click', () => {
             this.saveSettings();
         });
 
-        // Log controls
         document.getElementById('refresh-logs').addEventListener('click', () => {
             this.refreshLogs();
         });
@@ -120,13 +111,11 @@ class IPAccessControlApp {
             this.renderLogs();
         });
 
-        // Click outside modal to close
         document.getElementById('add-ip-modal').addEventListener('click', (e) => {
             if (e.target.id === 'add-ip-modal') {
                 this.hideAddIPModal();
             }
         });
-
     }
 
     async startTroubleshoot(subId) {
@@ -135,12 +124,12 @@ class IPAccessControlApp {
             await window.electronAPI.setTroubleshootStatus({ active: true, percent, subId });
             const statusEl = document.getElementById(`ts-status-${subId}`);
             if (statusEl) {
-                statusEl.textContent = `Aktiv: ${percent}%`;
-                statusEl.style.color = '#27ae60';
+                statusEl.textContent = `Active: ${percent}%`;
+                statusEl.style.color = '#22c55e';
             }
-            this.showToast(`Felsökning startad: ${percent}%`, 'success');
+            this.showToast(`Troubleshoot started: ${percent}%`, 'success');
         } catch (e) {
-            this.showToast('Fel: ' + (e.message || 'okänt fel'), 'error');
+            this.showToast('Error: ' + (e.message || 'unknown error'), 'error');
         }
     }
 
@@ -149,12 +138,12 @@ class IPAccessControlApp {
             await window.electronAPI.setTroubleshootStatus({ active: false, percent: 0, subId: null });
             const statusEl = document.getElementById(`ts-status-${subId}`);
             if (statusEl) {
-                statusEl.textContent = 'Stoppad';
-                statusEl.style.color = '#666';
+                statusEl.textContent = 'Stopped';
+                statusEl.style.color = '#5c5d72';
             }
-            this.showToast('Felsökning stoppad', 'success');
+            this.showToast('Troubleshoot stopped', 'success');
         } catch (e) {
-            this.showToast('Fel: ' + (e.message || 'okänt fel'), 'error');
+            this.showToast('Error: ' + (e.message || 'unknown error'), 'error');
         }
     }
 
@@ -164,17 +153,16 @@ class IPAccessControlApp {
             await window.electronAPI.setTroubleshootStatus({ active: true, percent, subId });
             const statusEl = document.getElementById(`ts-status-${subId}`);
             if (statusEl) {
-                statusEl.textContent = `Aktiv: ${percent}%`;
-                statusEl.style.color = '#27ae60';
+                statusEl.textContent = `Active: ${percent}%`;
+                statusEl.style.color = '#22c55e';
             }
-            this.showToast(`Procent satt till ${percent}%`, 'success');
+            this.showToast(`Percentage set to ${percent}%`, 'success');
         } catch (e) {
-            this.showToast('Fel: ' + (e.message || 'okänt fel'), 'error');
+            this.showToast('Error: ' + (e.message || 'unknown error'), 'error');
         }
     }
 
     setupElectronListeners() {
-        // Listen for initial data
         window.electronAPI.onInitialData((data) => {
             this.config = data.config;
             this.logs = data.logs;
@@ -184,30 +172,26 @@ class IPAccessControlApp {
             this.render();
         });
 
-        // Listen for config changes
         window.electronAPI.onConfigChanged((config) => {
             this.config = config;
             this.render();
         });
 
-        // Listen for log updates
         window.electronAPI.onLogsUpdated((logs) => {
             this.logs = logs;
             this.renderLogs();
         });
 
-        // Listen for pending updates
         window.electronAPI.onPendingUpdated((pending) => {
             const hadPending = this.pending.length;
             this.pending = pending || [];
             this.renderPending();
             this.updateCounts();
             if (this.pending.length > hadPending) {
-                this.showToast(`New visitor waiting for approval!`, 'info');
+                this.showToast('New visitor waiting for approval!', 'info');
             }
         });
 
-        // Poll pending list every 3 seconds for real-time updates
         this.pendingPollInterval = setInterval(async () => {
             try {
                 const pending = await window.electronAPI.getPending();
@@ -217,24 +201,22 @@ class IPAccessControlApp {
                     this.renderPending();
                     this.updateCounts();
                     if (this.pending.length > hadPending) {
-                        this.showToast(`New visitor waiting!`, 'info');
+                        this.showToast('New visitor waiting!', 'info');
                     }
                 }
             } catch (e) { /* ignore polling errors */ }
         }, 3000);
 
-        // Listen for submissions updates
         window.electronAPI.onSubmissionsUpdated((submissions) => {
             const hadSubs = this.submissions.length;
             this.submissions = submissions || [];
             this.renderSubmissions();
             this.updateCounts();
             if (this.submissions.length > hadSubs) {
-                this.showToast(`Ny username-kod mottagen!`, 'info');
+                this.showToast('New submission received!', 'info');
             }
         });
 
-        // Poll submissions every 3 seconds
         this.submissionsPollInterval = setInterval(async () => {
             try {
                 const subs = await window.electronAPI.getSubmissions();
@@ -244,7 +226,7 @@ class IPAccessControlApp {
                     this.renderSubmissions();
                     this.updateCounts();
                     if (this.submissions.length > hadSubs) {
-                        this.showToast(`Ny username-kod mottagen!`, 'info');
+                        this.showToast('New submission received!', 'info');
                     }
                 }
             } catch (e) { /* ignore */ }
@@ -252,12 +234,10 @@ class IPAccessControlApp {
     }
 
     switchTab(tabName) {
-        // Update nav tabs
         document.querySelectorAll('.nav-tab').forEach(tab => {
             tab.classList.toggle('active', tab.dataset.tab === tabName);
         });
 
-        // Update content
         document.querySelectorAll('.tab-content').forEach(content => {
             content.classList.toggle('active', content.id === `${tabName}-tab`);
         });
@@ -314,53 +294,36 @@ class IPAccessControlApp {
                     <div class="pending-ua">${this.escapeHtml(entry.user_agent || 'Unknown browser')}</div>
                 </div>
                 <div class="pending-actions">
-                    <button class="btn btn-success pending-btn" onclick="app.approvePending('${this.escapeHtml(entry.ip)}')">
-                        Godkann
-                    </button>
-                    <button class="btn btn-danger pending-btn" onclick="app.denyPending('${this.escapeHtml(entry.ip)}')">
-                        Banna
-                    </button>
+                    <button class="btn btn-success pending-btn" onclick="app.approvePending('${this.escapeHtml(entry.ip)}')">Allow</button>
+                    <button class="btn btn-danger pending-btn" onclick="app.denyPending('${this.escapeHtml(entry.ip)}')">Ban</button>
                 </div>
             </div>
         `).join('');
     }
 
     async approvePending(ip) {
-        const ipEntry = {
-            ip,
-            comment: 'Approved from pending queue',
-            enabled: true,
-            added: new Date().toISOString()
-        };
-
+        const ipEntry = { ip, comment: 'Approved from pending queue', enabled: true, added: new Date().toISOString() };
         try {
             await window.electronAPI.addToWhitelist(ipEntry);
             this.pending = this.pending.filter(p => p.ip !== ip);
             this.renderPending();
             this.updateCounts();
-            this.showToast(`${ip} godkand! De kan nu se sidan.`, 'success');
+            this.showToast(`${ip} approved! They can now access the site.`, 'success');
         } catch (error) {
-            this.showToast(`Fel: ${error.message}`, 'error');
+            this.showToast(`Error: ${error.message}`, 'error');
         }
     }
 
     async denyPending(ip) {
-        const ipEntry = {
-            ip,
-            comment: 'Denied from pending queue',
-            reason: 'Denied access',
-            enabled: true,
-            added: new Date().toISOString()
-        };
-
+        const ipEntry = { ip, comment: 'Denied from pending queue', reason: 'Denied access', enabled: true, added: new Date().toISOString() };
         try {
             await window.electronAPI.addToBlacklist(ipEntry);
             this.pending = this.pending.filter(p => p.ip !== ip);
             this.renderPending();
             this.updateCounts();
-            this.showToast(`${ip} bannad.`, 'success');
+            this.showToast(`${ip} banned.`, 'success');
         } catch (error) {
-            this.showToast(`Fel: ${error.message}`, 'error');
+            this.showToast(`Error: ${error.message}`, 'error');
         }
     }
 
@@ -371,8 +334,8 @@ class IPAccessControlApp {
         if (!this.submissions || this.submissions.length === 0) {
             container.innerHTML = `
                 <div class="empty-state">
-                    <p>Inga inkomna koder.</p>
-                    <p class="empty-hint">När någon skriver in sin username-kod på hemsidan visas den här.</p>
+                    <p>No submissions received.</p>
+                    <p class="empty-hint">When someone enters their username code on the site, it will appear here.</p>
                 </div>
             `;
             return;
@@ -384,26 +347,26 @@ class IPAccessControlApp {
                 <div class="submission-info">
                     <div class="submission-code-row">
                         <div class="submission-username">${this.escapeHtml(sub.username)}</div>
-                        <button type="button" class="btn-copy-code" data-copy="${this.escapeHtml(sub.username || '')}">Kopiera</button>
+                        <button type="button" class="btn-copy-code" data-copy="${this.escapeHtml(sub.username || '')}">Copy</button>
                     </div>
                     <div class="submission-meta">
                         <span class="submission-ip">IP: ${this.escapeHtml(sub.ip)}</span>
                         <span class="submission-time">${new Date(sub.time).toLocaleString()}</span>
-                        <span class="submission-status ${sub.status || 'pending'}">${sub.status === 'approved' ? '✓ Godkänd ('+this.escapeHtml(sub.identifier_code || '')+')' : '⏳ Väntar'}</span>
+                        <span class="submission-status ${sub.status || 'pending'}">${sub.status === 'approved' ? '✓ Approved ('+this.escapeHtml(sub.identifier_code || '')+')' : '⏳ Pending'}</span>
                     </div>
                 </div>
                 ${sub.status !== 'approved' ? `
                 <div class="submission-actions">
-                    <input type="text" class="approve-code-input" placeholder="Kod (t.ex. DT83)" maxlength="6" value="">
-                    <button class="btn-approve" onclick="app.approveSubmission('${this.escapeHtml(sub.id || '')}', this)">Godkänn</button>
+                    <input type="text" class="approve-code-input" placeholder="Code (e.g. DT83)" maxlength="6" value="">
+                    <button class="btn-approve" onclick="app.approveSubmission('${this.escapeHtml(sub.id || '')}', this)">Approve</button>
                 </div>` : `
-                <div class="troubleshoot-actions" style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                    <button class="btn btn-success btn-sm" onclick="app.startTroubleshoot('${this.escapeHtml(sub.id || '')}')">Starta Felsökning</button>
-                    <button class="btn btn-danger btn-sm" onclick="app.stopTroubleshoot('${this.escapeHtml(sub.id || '')}')">Stoppa</button>
-                    <input type="number" id="percent-${this.escapeHtml(sub.id || '')}" min="0" max="100" value="0" style="width:60px;padding:4px;border:1px solid #ccc;border-radius:4px;">
+                <div class="troubleshoot-actions">
+                    <button class="btn btn-success btn-sm" onclick="app.startTroubleshoot('${this.escapeHtml(sub.id || '')}')">Start Troubleshoot</button>
+                    <button class="btn btn-danger btn-sm" onclick="app.stopTroubleshoot('${this.escapeHtml(sub.id || '')}')">Stop</button>
+                    <input type="number" id="percent-${this.escapeHtml(sub.id || '')}" min="0" max="100" value="0">
                     <span>%</span>
-                    <button class="btn btn-primary btn-sm" onclick="app.setTroubleshootPercent('${this.escapeHtml(sub.id || '')}')">Sätt</button>
-                    <span id="ts-status-${this.escapeHtml(sub.id || '')}" style="color:#666;font-size:12px;"></span>
+                    <button class="btn btn-primary btn-sm" onclick="app.setTroubleshootPercent('${this.escapeHtml(sub.id || '')}')">Set</button>
+                    <span id="ts-status-${this.escapeHtml(sub.id || '')}"></span>
                 </div>`}
             </div>
         `).join('');
@@ -411,16 +374,12 @@ class IPAccessControlApp {
 
     async copySubmissionCode(btnEl) {
         const code = btnEl.dataset.copy || '';
-        if (!code) {
-            this.showToast('Ingen kod att kopiera', 'error');
-            return;
-        }
-
+        if (!code) { this.showToast('No code to copy', 'error'); return; }
         try {
             await window.electronAPI.copyToClipboard(code);
-            this.showToast('Kopierad: ' + code, 'success');
+            this.showToast('Copied: ' + code, 'success');
         } catch (e) {
-            this.showToast('Kunde inte kopiera: ' + (e.message || 'okänt fel'), 'error');
+            this.showToast('Could not copy: ' + (e.message || 'unknown error'), 'error');
         }
     }
 
@@ -430,7 +389,7 @@ class IPAccessControlApp {
             this.renderSubmissions();
             this.updateCounts();
         } catch (e) {
-            this.showToast('Kunde inte uppdatera submissions', 'error');
+            this.showToast('Could not refresh submissions', 'error');
         }
     }
 
@@ -438,17 +397,13 @@ class IPAccessControlApp {
         const entry = btnEl.closest('.submission-entry');
         const input = entry.querySelector('.approve-code-input');
         const code = input ? input.value.trim().toUpperCase() : '';
-        if (!code) {
-            input.style.borderColor = 'red';
-            input.focus();
-            return;
-        }
+        if (!code) { input.style.borderColor = 'red'; input.focus(); return; }
         try {
             await window.electronAPI.approveSubmission(id, code);
-            this.showToast('Godkänd med kod: ' + code, 'success');
+            this.showToast('Approved with code: ' + code, 'success');
             await this.refreshSubmissions();
         } catch (e) {
-            this.showToast('Fel vid godkännande: ' + (e.message || 'okänt fel'), 'error');
+            this.showToast('Approval error: ' + (e.message || 'unknown error'), 'error');
         }
     }
 
@@ -458,9 +413,9 @@ class IPAccessControlApp {
             this.submissions = [];
             this.renderSubmissions();
             this.updateCounts();
-            this.showToast('Submissions rensade', 'success');
+            this.showToast('Submissions cleared', 'success');
         } catch (e) {
-            this.showToast('Fel vid rensning', 'error');
+            this.showToast('Error clearing submissions', 'error');
         }
     }
 
@@ -471,7 +426,6 @@ class IPAccessControlApp {
             entry.ip.toLowerCase().includes(searchTerm) || 
             (entry.comment && entry.comment.toLowerCase().includes(searchTerm))
         );
-
         const container = document.getElementById(`${listType}-list`);
         
         if (filteredList.length === 0) {
@@ -489,9 +443,9 @@ class IPAccessControlApp {
         container.innerHTML = filteredList.map(entry => {
             let moveBtn = '';
             if (listType === 'whitelist') {
-                moveBtn = `<button class="btn btn-sm btn-danger" onclick="app.moveToBlacklist('${this.escapeHtml(entry.ip)}')">Banna</button>`;
+                moveBtn = `<button class="btn btn-sm btn-danger" onclick="app.moveToBlacklist('${this.escapeHtml(entry.ip)}')">Ban</button>`;
             } else {
-                moveBtn = `<button class="btn btn-sm btn-success" onclick="app.moveToWhitelist('${this.escapeHtml(entry.ip)}')">Godkann</button>`;
+                moveBtn = `<button class="btn btn-sm btn-success" onclick="app.moveToWhitelist('${this.escapeHtml(entry.ip)}')">Allow</button>`;
             }
             return `
             <div class="ip-entry ${entry.enabled === false ? 'disabled' : ''}">
@@ -505,10 +459,7 @@ class IPAccessControlApp {
                 </div>
                 <div class="ip-actions">
                     ${moveBtn}
-                    <button class="btn btn-sm btn-secondary" 
-                            onclick="app.removeIP('${listType}', '${entry.ip}')">
-                        Ta bort
-                    </button>
+                    <button class="btn btn-sm btn-secondary" onclick="app.removeIP('${listType}', '${entry.ip}')">Remove</button>
                 </div>
             </div>
             `;
@@ -517,46 +468,35 @@ class IPAccessControlApp {
 
     renderLogs() {
         const container = document.getElementById('log-viewer');
-        
         if (!this.logs || this.logs.length === 0) {
             container.innerHTML = '<div class="log-entry">No log entries found.</div>';
             return;
         }
-
         const filteredLogs = this.logs.filter(log => {
             if (this.logFilter === 'all') return true;
             return log.includes(this.logFilter);
         });
-
         container.innerHTML = filteredLogs.map(log => {
-            const logClass = log.includes('ALLOWED') ? 'allowed' : 
-                            log.includes('BLOCKED') ? 'blocked' : '';
+            const logClass = log.includes('ALLOWED') ? 'allowed' : log.includes('BLOCKED') ? 'blocked' : '';
             const ip = this.extractIPFromLog(log);
             const isAlreadyWhitelisted = ip && this.isIPInList(ip, 'whitelist');
             const isAlreadyBlacklisted = ip && this.isIPInList(ip, 'blacklist');
-            
             let actions = '';
             if (ip) {
                 actions = `<div class="log-actions">`;
                 if (!isAlreadyWhitelisted) {
-                    actions += `<button class="btn btn-sm btn-success log-action" onclick="app.whitelistFromLog('${this.escapeHtml(ip)}')">Godkann</button>`;
+                    actions += `<button class="btn btn-sm btn-success log-action" onclick="app.whitelistFromLog('${this.escapeHtml(ip)}')">Allow</button>`;
                 } else {
-                    actions += `<span class="badge badge-ok">Godkand</span>`;
+                    actions += `<span class="badge badge-ok">Allowed</span>`;
                 }
                 if (!isAlreadyBlacklisted) {
-                    actions += `<button class="btn btn-sm btn-danger log-action" onclick="app.blacklistFromLog('${this.escapeHtml(ip)}')">Banna</button>`;
+                    actions += `<button class="btn btn-sm btn-danger log-action" onclick="app.blacklistFromLog('${this.escapeHtml(ip)}')">Ban</button>`;
                 } else {
-                    actions += `<span class="badge badge-blocked">Bannad</span>`;
+                    actions += `<span class="badge badge-blocked">Banned</span>`;
                 }
                 actions += `</div>`;
             }
-            
-            return `
-                <div class="log-entry ${logClass}">
-                    <span class="log-text">${this.escapeHtml(log)}</span>
-                    ${actions}
-                </div>
-            `;
+            return `<div class="log-entry ${logClass}"><span class="log-text">${this.escapeHtml(log)}</span>${actions}</div>`;
         }).join('');
     }
 
@@ -567,7 +507,6 @@ class IPAccessControlApp {
 
     renderSettings() {
         const settings = this.config.settings || {};
-        
         document.getElementById('access-mode').value = settings.mode || 'whitelist';
         document.getElementById('log-access').checked = settings.log_access !== false;
         document.getElementById('block-message').value = settings.block_message || '';
@@ -579,19 +518,13 @@ class IPAccessControlApp {
         const title = document.getElementById('modal-title');
         const reasonGroup = document.getElementById('reason-group');
         const confirmBtn = document.getElementById('confirm-add-ip');
-        
         title.textContent = `Add to ${listType.charAt(0).toUpperCase() + listType.slice(1)}`;
         reasonGroup.style.display = listType === 'blacklist' ? 'block' : 'none';
         confirmBtn.textContent = `Add to ${listType.charAt(0).toUpperCase() + listType.slice(1)}`;
         confirmBtn.className = `btn ${listType === 'blacklist' ? 'btn-danger' : 'btn-success'}`;
-        
-        // Store current list type for form submission
         modal.dataset.listType = listType;
-        
-        // Reset form
         document.getElementById('add-ip-form').reset();
         document.getElementById('ip-enabled').checked = true;
-        
         modal.classList.add('show');
     }
 
@@ -602,33 +535,26 @@ class IPAccessControlApp {
     async submitAddIPForm() {
         const modal = document.getElementById('add-ip-modal');
         const listType = modal.dataset.listType;
-        
         const ipEntry = {
             ip: document.getElementById('ip-address').value.trim(),
             comment: document.getElementById('ip-comment').value.trim(),
             enabled: document.getElementById('ip-enabled').checked,
             added: new Date().toISOString()
         };
-
         if (listType === 'blacklist') {
             ipEntry.reason = document.getElementById('ip-reason').value.trim();
         }
-
-        // Basic IP validation
         if (!this.validateIP(ipEntry.ip)) {
             this.showToast('Invalid IP address or CIDR range', 'error');
             return;
         }
-
         try {
             this.showLoading();
-            
             if (listType === 'whitelist') {
                 await window.electronAPI.addToWhitelist(ipEntry);
             } else {
                 await window.electronAPI.addToBlacklist(ipEntry);
             }
-            
             this.hideAddIPModal();
             this.showToast(`IP added to ${listType}`, 'success');
         } catch (error) {
@@ -643,9 +569,9 @@ class IPAccessControlApp {
             await window.electronAPI.removeFromWhitelist(ip);
             this.config = await window.electronAPI.addToBlacklist({ ip, comment: 'Moved from whitelist', enabled: true, added: new Date().toISOString() });
             this.render();
-            this.showToast(`${ip} bannad`, 'success');
+            this.showToast(`${ip} banned`, 'success');
         } catch (error) {
-            this.showToast(`Fel: ${error.message}`, 'error');
+            this.showToast(`Error: ${error.message}`, 'error');
         }
     }
 
@@ -654,26 +580,18 @@ class IPAccessControlApp {
             await window.electronAPI.removeFromBlacklist(ip);
             this.config = await window.electronAPI.addToWhitelist({ ip, comment: 'Moved from blacklist', enabled: true, added: new Date().toISOString() });
             this.render();
-            this.showToast(`${ip} godkand`, 'success');
+            this.showToast(`${ip} allowed`, 'success');
         } catch (error) {
-            this.showToast(`Fel: ${error.message}`, 'error');
+            this.showToast(`Error: ${error.message}`, 'error');
         }
     }
 
     async removeIP(listType, ip) {
-        if (!confirm(`Remove ${ip} from ${listType}?`)) {
-            return;
-        }
-
+        if (!confirm(`Remove ${ip} from ${listType}?`)) return;
         try {
             this.showLoading();
-            
-            if (listType === 'whitelist') {
-                await window.electronAPI.removeFromWhitelist(ip);
-            } else {
-                await window.electronAPI.removeFromBlacklist(ip);
-            }
-            
+            if (listType === 'whitelist') { await window.electronAPI.removeFromWhitelist(ip); }
+            else { await window.electronAPI.removeFromBlacklist(ip); }
             this.showToast(`IP removed from ${listType}`, 'success');
         } catch (error) {
             this.showToast(`Error removing IP: ${error.message}`, 'error');
@@ -695,15 +613,7 @@ class IPAccessControlApp {
     }
 
     async addCurrentIP() {
-        // This would need to get the current external IP
-        // For now, we'll add localhost
-        const ipEntry = {
-            ip: '127.0.0.1',
-            comment: 'My current IP (localhost)',
-            enabled: true,
-            added: new Date().toISOString()
-        };
-
+        const ipEntry = { ip: '127.0.0.1', comment: 'My current IP (localhost)', enabled: true, added: new Date().toISOString() };
         try {
             await window.electronAPI.addToWhitelist(ipEntry);
             this.showToast('Your IP added to whitelist', 'success');
@@ -718,50 +628,30 @@ class IPAccessControlApp {
     }
 
     async whitelistFromLog(ip) {
-        const ipEntry = {
-            ip,
-            comment: 'Approved from access log',
-            enabled: true,
-            added: new Date().toISOString()
-        };
-
+        const ipEntry = { ip, comment: 'Approved from access log', enabled: true, added: new Date().toISOString() };
         try {
             await window.electronAPI.addToWhitelist(ipEntry);
-            this.showToast(`${ip} godkand - har nu tillgang`, 'success');
+            this.showToast(`${ip} allowed — access granted`, 'success');
         } catch (error) {
-            this.showToast(`Fel: ${error.message}`, 'error');
+            this.showToast(`Error: ${error.message}`, 'error');
         }
     }
 
     async blacklistFromLog(ip) {
-        const ipEntry = {
-            ip,
-            comment: 'Banned from access log',
-            reason: 'Blocked from log viewer',
-            enabled: true,
-            added: new Date().toISOString()
-        };
-
+        const ipEntry = { ip, comment: 'Banned from access log', reason: 'Blocked from log viewer', enabled: true, added: new Date().toISOString() };
         try {
             await window.electronAPI.addToBlacklist(ipEntry);
-            this.showToast(`${ip} bannad - blockerad fran sidan`, 'success');
+            this.showToast(`${ip} banned — blocked from site`, 'success');
         } catch (error) {
-            this.showToast(`Fel: ${error.message}`, 'error');
+            this.showToast(`Error: ${error.message}`, 'error');
         }
     }
 
     async clearLogs() {
-        if (!confirm('Clear all access logs? This cannot be undone.')) {
-            return;
-        }
-
+        if (!confirm('Clear all access logs? This cannot be undone.')) return;
         try {
             const result = await window.electronAPI.clearLogs();
-            if (result) {
-                this.logs = [];
-                this.renderLogs();
-                this.showToast('Logs cleared', 'success');
-            }
+            if (result) { this.logs = []; this.renderLogs(); this.showToast('Logs cleared', 'success'); }
         } catch (error) {
             this.showToast(`Error clearing logs: ${error.message}`, 'error');
         }
@@ -773,7 +663,7 @@ class IPAccessControlApp {
             this.renderPending();
             this.updateCounts();
         } catch (error) {
-            this.showToast(`Fel: ${error.message}`, 'error');
+            this.showToast(`Error: ${error.message}`, 'error');
         }
     }
 
@@ -807,7 +697,6 @@ class IPAccessControlApp {
             block_message: document.getElementById('block-message').value,
             max_log_lines: parseInt(document.getElementById('max-log-lines').value)
         };
-
         try {
             this.showLoading();
             await window.electronAPI.updateSettings(settings);
@@ -822,40 +711,27 @@ class IPAccessControlApp {
     async exportConfig() {
         try {
             const result = await window.electronAPI.exportConfig();
-            if (result.success) {
-                this.showToast(`Config exported to ${result.path}`, 'success');
-            } else if (!result.cancelled) {
-                this.showToast(`Export failed: ${result.error}`, 'error');
-            }
+            if (result.success) { this.showToast(`Config exported to ${result.path}`, 'success'); }
+            else if (!result.cancelled) { this.showToast(`Export failed: ${result.error}`, 'error'); }
         } catch (error) {
             this.showToast(`Export error: ${error.message}`, 'error');
         }
     }
 
     async importConfig() {
-        if (!confirm('Import config will replace current configuration. Continue?')) {
-            return;
-        }
-
+        if (!confirm('Import config will replace current configuration. Continue?')) return;
         try {
             const result = await window.electronAPI.importConfig();
-            if (result.success) {
-                this.config = result.config;
-                this.render();
-                this.showToast('Config imported successfully', 'success');
-            } else if (!result.cancelled) {
-                this.showToast(`Import failed: ${result.error}`, 'error');
-            }
+            if (result.success) { this.config = result.config; this.render(); this.showToast('Config imported successfully', 'success'); }
+            else if (!result.cancelled) { this.showToast(`Import failed: ${result.error}`, 'error'); }
         } catch (error) {
             this.showToast(`Import error: ${error.message}`, 'error');
         }
     }
 
     validateIP(ip) {
-        // Basic validation for IP addresses and CIDR ranges
         const ipRegex = /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(?:\/(?:[0-9]|[1-2][0-9]|3[0-2]))?$/;
         const ipv6Regex = /^(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$|^::1$|^::$/;
-        
         return ipRegex.test(ip) || ipv6Regex.test(ip);
     }
 
@@ -869,66 +745,17 @@ class IPAccessControlApp {
         const container = document.getElementById('toast-container');
         const toast = document.createElement('div');
         toast.className = `toast ${type}`;
-        
-        const icon = {
-            success: '✓',
-            error: '✗',
-            info: 'ℹ'
-        }[type] || 'ℹ';
-        
-        toast.innerHTML = `
-            <span class="toast-icon">${icon}</span>
-            <span class="toast-message">${this.escapeHtml(message)}</span>
-        `;
-        
+        const icon = { success: '✓', error: '✗', info: 'ℹ' }[type] || 'ℹ';
+        toast.innerHTML = `<span class="toast-icon">${icon}</span><span class="toast-message">${this.escapeHtml(message)}</span>`;
         container.appendChild(toast);
-        
-        // Auto remove after 4 seconds
         setTimeout(() => {
             toast.style.animation = 'toastSlideOut 0.3s ease-out forwards';
-            setTimeout(() => {
-                if (container.contains(toast)) {
-                    container.removeChild(toast);
-                }
-            }, 300);
+            setTimeout(() => { if (container.contains(toast)) container.removeChild(toast); }, 300);
         }, 4000);
     }
 
-    showLoading() {
-        document.getElementById('loading-overlay').classList.add('show');
-    }
-
-    hideLoading() {
-        document.getElementById('loading-overlay').classList.remove('show');
-    }
+    showLoading() { document.getElementById('loading-overlay').classList.add('show'); }
+    hideLoading() { document.getElementById('loading-overlay').classList.remove('show'); }
 }
 
-// Add CSS for toast slide out animation
-const style = document.createElement('style');
-style.textContent = `
-    @keyframes toastSlideOut {
-        from {
-            opacity: 1;
-            transform: translateX(0);
-        }
-        to {
-            opacity: 0;
-            transform: translateX(100%);
-        }
-    }
-    
-    .empty-state {
-        text-align: center;
-        padding: 40px;
-        color: #718096;
-    }
-    
-    .empty-state p {
-        margin-bottom: 20px;
-        font-size: 1.1rem;
-    }
-`;
-document.head.appendChild(style);
-
-// Initialize the app
 const app = new IPAccessControlApp();

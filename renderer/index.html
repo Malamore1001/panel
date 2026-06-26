@@ -27,21 +27,21 @@
             <aside class="sidebar">
                 <nav class="nav-tabs">
                     <button class="nav-tab active" data-tab="pending">
-                        <span class="tab-icon">🖥️</span>
+                        <span class="tab-icon">⬡</span>
                         Dashboard
                         <span class="count count-pending" id="pending-count">0</span>
                     </button>
                     <button class="nav-tab" data-tab="info">
-                        <span class="tab-icon">📨</span>
-                        Info
+                        <span class="tab-icon">⬢</span>
+                        Submissions
                         <span class="count count-info" id="info-count">0</span>
                     </button>
                     <button class="nav-tab" data-tab="logs">
-                        <span class="tab-icon">📋</span>
+                        <span class="tab-icon">⎯</span>
                         Logs
                     </button>
                     <button class="nav-tab" data-tab="settings">
-                        <span class="tab-icon">⚙️</span>
+                        <span class="tab-icon">◎</span>
                         Settings
                     </button>
                 </nav>
@@ -97,19 +97,19 @@
                     </div>
                 </div>
 
-                <!-- Info Tab -->
+                <!-- Submissions Tab -->
                 <div id="info-tab" class="tab-content">
                     <div class="tab-header">
-                        <h2>Inkommande Info</h2>
+                        <h2>Incoming Submissions</h2>
                         <div class="info-controls">
                             <button id="refresh-submissions" class="btn btn-info">Refresh</button>
-                            <button id="clear-submissions" class="btn btn-warning">Rensa</button>
+                            <button id="clear-submissions" class="btn btn-warning">Clear</button>
                         </div>
                     </div>
                     
                     
                     <div class="submissions-list" id="submissions-list">
-                        <div class="empty-state"><p>Inga inkomna koder.</p></div>
+                        <div class="empty-state"><p>No submissions received.</p></div>
                     </div>
                 </div>
 
@@ -140,11 +140,11 @@
                     </div>
 
                     <div class="settings-form">
-                        <div class="form-group">
-                            <label for="access-mode">Access Control Mode:</label>
+                                <div class="form-group">
+                            <label for="access-mode">Access Control Mode</label>
                             <select id="access-mode" class="form-select">
-                                <option value="whitelist">Whitelist (Only allowed IPs can access)</option>
-                                <option value="blacklist">Blacklist (All IPs except blocked can access)</option>
+                                <option value="whitelist">Whitelist — Only allowed IPs can access</option>
+                                <option value="blacklist">Blacklist — All IPs except blocked can access</option>
                             </select>
                         </div>
 
@@ -156,12 +156,12 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="block-message">Block Message:</label>
+                            <label for="block-message">Block Message</label>
                             <textarea id="block-message" class="form-textarea" rows="3" placeholder="Message shown to blocked users..."></textarea>
                         </div>
 
                         <div class="form-group">
-                            <label for="max-log-lines">Max Log Lines:</label>
+                            <label for="max-log-lines">Max Log Lines</label>
                             <input type="number" id="max-log-lines" class="form-input" min="100" max="10000" step="100">
                         </div>
                     </div>
